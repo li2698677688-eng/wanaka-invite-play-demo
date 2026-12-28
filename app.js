@@ -216,6 +216,7 @@
     friendsList: document.getElementById('friendsList'),
 
     // In-game
+    gameIframe: document.getElementById('gameIframe'),
     wanakaOrbBtn: document.getElementById('wanakaOrbBtn'),
     inGameInviteBanner: document.getElementById('inGameInviteBanner'),
     inGameModalScrim: document.getElementById('inGameModalScrim'),
@@ -228,6 +229,24 @@
     handheldSwitch: document.getElementById('handheldSwitch'),
     iosPushBanner: document.getElementById('iosPushBanner'),
   };
+
+  let gameLoaded = false;
+  let gameResizeTimer = null;
+
+  function ensureGameLoaded() {
+    if (!els.gameIframe) return;
+    if (!gameLoaded) {
+      els.gameIframe.src = './game/aotai.html';
+      gameLoaded = true;
+    }
+    // Trigger Three.js resize after phone frame transition settles
+    clearTimeout(gameResizeTimer);
+    gameResizeTimer = setTimeout(() => {
+      try {
+        els.gameIframe.contentWindow?.dispatchEvent(new Event('resize'));
+      } catch (_) {}
+    }, 260);
+  }
 
   let toastTimer = null;
   function showToast(msg, duration = 2200) {
@@ -578,6 +597,9 @@
     }
 
     // 8. In-Game specifics
+    if (state.screen === 'ingame') {
+      ensureGameLoaded();
+    }
     els.inGameInviteBanner.hidden = !state.inGameBannerVisible;
     // In portrait invitee screen, hide Wanaka orb while yellow banner overlaps top-left, show once dismissed
     els.wanakaOrbBtn.hidden = (state.orientation === 'portrait' && state.inGameBannerVisible) || state.inGameModalOpen;

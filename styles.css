@@ -1611,44 +1611,22 @@ img {
 .game-canvas-bg {
   position: absolute;
   inset: 0;
-  background: var(--black-warm);
+  background: #172827;
   overflow: hidden;
 }
 
-.game-bg-img {
+.game-iframe {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: 50% 42%;
-  transform: scale(1.04);
-}
-
-.phone-frame[data-orientation="landscape"] .game-bg-img {
-  object-position: 50% 46%;
+  border: 0;
+  display: block;
+  background: #172827;
 }
 
 .phone-frame[data-orientation="landscape"] .portrait-only-status {
   display: none;
-}
-
-@keyframes torchFlicker {
-  0%, 100% { opacity: 0.22; transform: scale(1); }
-  50% { opacity: 0.34; transform: scale(1.06); }
-}
-
-.torch-glow {
-  position: absolute;
-  left: 54%;
-  top: 45%;
-  width: 220px;
-  height: 220px;
-  margin-left: -110px;
-  margin-top: -110px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 198, 70, 0.55), transparent 68%);
-  pointer-events: none;
-  mix-blend-mode: screen;
-  animation: torchFlicker 2.8s ease-in-out infinite;
 }
 
 .wanaka-orb {
@@ -1665,6 +1643,10 @@ img {
   justify-content: center;
   z-index: 14;
   transition: transform 0.16s ease, background 0.16s ease;
+}
+
+.wanaka-orb[hidden] {
+  display: none;
 }
 
 .phone-frame[data-orientation="landscape"] .wanaka-orb {
