@@ -236,7 +236,7 @@
   function ensureGameLoaded() {
     if (!els.gameIframe) return;
     if (!gameLoaded) {
-      els.gameIframe.src = './game/aotai.html';
+      els.gameIframe.src = './game/aotai.html?v=2';
       gameLoaded = true;
     }
     // Trigger Three.js resize after phone frame transition settles
