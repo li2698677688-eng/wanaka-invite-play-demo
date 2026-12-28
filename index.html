@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Wanaka · 邀请好友一起玩游戏交互原型</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="workspace" id="workspace">
+    <!-- Left Scenario Panel (Desktop) / Drawer (Mobile) -->
+    <aside class="sidebar" id="sidebar" aria-label="交互场景导航">
+      <div class="sidebar-header">
+        <div class="brand-badge">
+          <img src="./assets/wanaka_push_badge.png" alt="Wanaka" width="24" height="24" />
+          <div>
+            <h1>邀请好友一起玩</h1>
+            <p>Wanaka 交互原型 · 14 场景全流程</p>
+          </div>
+        </div>
+        <button type="button" class="icon-btn mobile-only" id="closeSidebarBtn" aria-label="关闭导航">✕</button>
+      </div>
+
+      <div class="sidebar-scroll">
+        <section class="nav-group">
+          <div class="nav-group-title">
+            <span class="dot dot-green"></span>
+            <span>邀请方 (Inviter)</span>
+          </div>
+          <div class="nav-list" role="list">
+            <button type="button" class="nav-item" data-preset="game_details">
+              <span class="step-num">01</span>
+              <span class="step-label">游戏半弹层</span>
+            </button>
+            <button type="button" class="nav-item" data-preset="room_empty">
+              <span class="step-num">02</span>
+              <span class="step-label">邀请好友房间</span>
+            </button>
+            <button type="button" class="nav-item" data-preset="room_top_game">
+              <span class="step-num">03</span>
+              <span class="step-label">点击顶部游戏</span>
+            </button>
+            <button type="button" class="nav-item" data-preset="room_crowded">
+              <span class="step-num">04</span>
+              <span class="step-label">房间很多人的情况</span>
+            </button>
+            <button type="button" class="nav-item" data-preset="room_invite_sheet">
+              <span class="step-num">05</span>
+              <span class="step-label">点击加号添加好友</span>
+            </button>
+            <button type="button" class="nav-item" data-preset="room_waiting">
+              <span class="step-num">06</span>
+              <span class="step-label">等待好友接受邀请</span>
+            </button>
+            <button type="button" class="nav-item" data-preset="room_accepted">
+              <span class="step-num">07</span>
+              <span class="step-label">接受 / 拒绝结果</span>
+            </button>
+            <button type="button" class="nav-item" data-preset="ingame_settings">
+              <span class="step-num">08</span>
+              <span class="step-label">悬浮球 · 设置</span>
+            </button>
+            <button type="button" class="nav-item" data-preset="ingame_room">
+              <span class="step-num">09</span>
+              <span class="step-label">悬浮球 · 本游戏房间</span>
+            </button>
+            <button type="button" class="nav-item" data-preset="ingame_message">
+              <span class="step-num">10</span>
+              <span class="step-label">悬浮球 · 本游戏聊天</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="nav-group">
+          <div class="nav-group-title">
+            <span class="dot dot-gold"></span>
+            <span>被邀请方 (Invitee)</span>
+          </div>
+          <div class="nav-list" role="list">
+            <button type="button" class="nav-item" data-preset="invitee_in_app">
+              <span class="step-num">11</span>
+              <span class="step-label">APP 内收到邀请</span>
+            </button>
+            <button type="button" class="nav-item" data-preset="invitee_ingame_portrait">
+              <span class="step-num">12</span>
+              <span class="step-label">游戏中（竖屏）</span>
+            </button>
+            <button type="button" class="nav-item" data-preset="invitee_ingame_landscape">
+              <span class="step-num">13</span>
+              <span class="step-label">游戏中（横屏）</span>
+            </button>
+            <button type="button" class="nav-item" data-preset="invitee_system_push">
+              <span class="step-num">14</span>
+              <span class="step-label">系统 Push 通知</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="hint-card" id="hintCard">
+          <div class="hint-title">当前可交互操作</div>
+          <div class="hint-text" id="hintText">点击左下角邀请图标进入 Game Room，或点顶部空白关闭弹层浏览发现页。</div>
+        </div>
+        <div class="footer-actions">
+          <button type="button" class="util-btn" id="resetFlowBtn">重置流程</button>
+          <button type="button" class="util-btn" id="toggleCleanBtn">纯净模式</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Device Stage -->
+    <main class="stage" id="stage">
+      <!-- Floating quick controls when in clean mode or mobile -->
+      <div class="stage-floating-bar">
+        <button type="button" class="floating-pill" id="openSidebarBtn" aria-label="切换场景">
+          <span class="dot dot-green"></span>
+          <span id="floatingPresetLabel">01 游戏半弹层</span>
+          <span class="caret">▾</span>
+        </button>
+        <button type="button" class="floating-pill secondary" id="exitCleanBtn" hidden>退出纯净模式</button>
+      </div>
+
+      <!-- Device Frame Shell -->
+      <div class="device-scaler" id="deviceScaler">
+        <div class="phone-frame" id="phoneFrame" data-orientation="portrait">
+          <div class="phone-screen" id="phoneScreen">
+
+            <!-- =================================================== -->
+            <!-- VIEW 1: DISCOVER FEED                               -->
+            <!-- =================================================== -->
+            <section class="screen-view" id="view-discover" aria-label="Discover Feed">
+              <!-- iOS Status Bar -->
+              <div class="ios-status">
+                <div class="ios-time">9:41</div>
+                <div class="ios-levels">
+                  <img src="./assets/80aba401500db4c1.svg" alt="" width="19" height="12" />
+                  <img src="./assets/4a5b16699bad14d4.svg" alt="" width="17" height="12" />
+                  <span class="ios-battery">
+                    <span class="ios-battery-border"><span class="ios-battery-fill"></span></span>
+                    <img src="./assets/0e4f860589ba2c7f.svg" alt="" width="2" height="4" />
+                  </span>
+                </div>
+              </div>
+
+              <!-- Discover Header -->
+              <header class="discover-header">
+                <button type="button" class="hdr-icon-btn flip-h" data-action="toast" data-msg="侧边栏菜单（演示）" aria-label="Menu">
+                  <img src="./assets/eb0120c6d151e975.svg" alt="" width="24" height="24" />
+                </button>
+                <div class="fyp-nav" role="tablist" aria-label="Feed tabs">
+                  <button type="button" class="fyp-tab" role="tab" aria-selected="true" data-feed-tab="discover">
+                    <span>Discover</span>
+                    <span class="fyp-underline"></span>
+                  </button>
+                  <button type="button" class="fyp-tab" role="tab" aria-selected="false" data-feed-tab="featured">
+                    <span>Featured</span>
+                    <span class="fyp-underline"></span>
+                  </button>
+                </div>
+                <button type="button" class="hdr-icon-btn" data-action="toast" data-msg="搜索游戏（演示）" aria-label="Search">
+                  <img src="./assets/a29b4aaed3934847.svg" alt="" width="24" height="24" />
+                </button>
+              </header>
+
+              <!-- Scrollable Feed Content -->
+              <div class="discover-scroll">
+                <h2 class="section-heading" id="feedSectionTitle">Today's Picks</h2>
+
+                <!-- Hero Game Card: Slingshot Menace -->
+                <button type="button" class="hero-card" data-action="open-game-details" data-game="slingshot">
+                  <div class="hero-cover">
+                    <img src="./assets/6815326307efb050.png" alt="Slingshot Menace" fetchpriority="high" class="cover-crop-slingshot" />
+                    <div class="friend-pill">
+                      <span class="friend-pill-avatar">
+                        <img src="./assets/56e8a3e15fa1cb78.png" alt="Mia" width="26" height="26" />
+                        <img src="./assets/d31b31abdb32337e.svg" alt="" width="10" height="7" class="mia-crown" />
+                      </span>
+                      <span>Mia · 10,850 pts</span>
+                    </div>
+                  </div>
+                  <div class="hero-meta">
+                    <span class="game-title-md">Slingshot Menace</span>
+                    <span class="rating-inline">
+                      <img src="./assets/11aedacf8d51a05a.svg" alt="" width="16" height="16" />
+                      <span>8.0</span>
+                    </span>
+                  </div>
+                </button>
+
+                <!-- 2-Column Row -->
+                <div class="two-col-grid">
+                  <button type="button" class="mid-card" data-action="open-game-details" data-game="blockrun">
+                    <div class="mid-cover">
+                      <img src="./assets/bc5c23a0b1d9b52e.png" alt="Block Run" />
+                    </div>
+                    <div class="game-title-md">Block Run</div>
+                    <div class="rating-inline">
+                      <img src="./assets/11aedacf8d51a05a.svg" alt="" width="16" height="16" />
+                      <span>8.7 Rating</span>
+                    </div>
+                  </button>
+                  <button type="button" class="mid-card" data-action="open-game-details" data-game="moonlit">
+                    <div class="mid-cover">
+                      <img src="./assets/a73ae3ed6b8aefac.png" alt="Moonlit Gate" />
+                    </div>
+                    <div class="game-title-md">Moonlit Gate</div>
+                    <div class="rating-inline">
+                      <img src="./assets/11aedacf8d51a05a.svg" alt="" width="16" height="16" />
+                      <span>9.1 Rating</span>
+                    </div>
+                  </button>
+                </div>
+
+                <!-- More to Explore -->
+                <div class="section-row">
+                  <h2 class="section-heading">More to explore</h2>
+                  <img src="./assets/cbb4c72b4d393b57.svg" alt="" width="20" height="20" />
+                </div>
+
+                <div class="explore-rail">
+                  <button type="button" class="sq-card" data-action="open-game-details" data-game="slingshot">
+                    <div class="sq-cover"><img src="./assets/ed627ebe5364ba11.png" alt="Night Shift" loading="lazy" /></div>
+                    <div class="game-title-sm">Night Shift</div>
+                    <div class="rating-inline sm"><img src="./assets/11aedacf8d51a05a.svg" alt="" width="16" height="16" /><span>9.0 Rating</span></div>
+                  </button>
+                  <button type="button" class="sq-card" data-action="open-game-details" data-game="slingshot">
+                    <div class="sq-cover"><img src="./assets/76b788d044c13b05.png" alt="Rush Hour" loading="lazy" /></div>
+                    <div class="game-title-sm">Rush Hour</div>
+                    <div class="rating-inline sm"><img src="./assets/11aedacf8d51a05a.svg" alt="" width="16" height="16" /><span>8.6 Rating</span></div>
+                  </button>
+                  <button type="button" class="sq-card" data-action="open-game-details" data-game="slingshot">
+                    <div class="sq-cover"><img src="./assets/7e96f2e6e7541534.png" alt="Ember Veil" loading="lazy" /></div>
+                    <div class="game-title-sm">Ember Veil</div>
+                    <div class="rating-inline sm"><img src="./assets/11aedacf8d51a05a.svg" alt="" width="16" height="16" /><span>9.0 Rating</span></div>
+                  </button>
+                  <button type="button" class="sq-card" data-action="open-game-details" data-game="slingshot">
+                    <div class="sq-cover"><img src="./assets/6027a2a1e23c06f8.png" alt="Quiet Halls" loading="lazy" /></div>
+                    <div class="game-title-sm">Quiet Halls</div>
+                    <div class="rating-inline sm"><img src="./assets/11aedacf8d51a05a.svg" alt="" width="16" height="16" /><span>7.8 Rating</span></div>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Standard Discover Bottom Dock -->
+              <nav class="discover-dock" id="discoverDock" aria-label="Bottom Navigation">
+                <div class="dock-tabs">
+                  <button type="button" class="dock-tab active" aria-label="Games">
+                    <img src="./assets/ca2b6c2e9fc7a808.svg" alt="" width="24" height="19" />
+                  </button>
+                  <button type="button" class="dock-tab" data-action="open-room-from-discover" aria-label="Friends & Room">
+                    <img src="./assets/51dde30a9de28a86.svg" alt="" width="22" height="19" />
+                  </button>
+                  <button type="button" class="dock-tab" data-action="toast" data-msg="AI Create（演示）" aria-label="Create">
+                    <img src="./assets/64932e7f56247fc1.svg" alt="" width="22" height="23" />
+                  </button>
+                </div>
+                <div class="home-indicator"></div>
+              </nav>
+
+              <!-- Invitee In-App Fixed Play Bar (shown in scenario 11) -->
+              <div class="fixed-play-bar" id="inviteeAppBar" hidden>
+                <div class="fixed-play-actions">
+                  <button type="button" class="square-action-btn" data-action="open-room-from-discover" aria-label="Invite Friends">
+                    <img src="./assets/30802f332a056de5.svg" alt="" width="28" height="28" />
+                  </button>
+                  <button type="button" class="btn-play-green" data-action="launch-game">
+                    <img src="./assets/eaad576a269e2443.svg" alt="" width="24" height="24" />
+                    <span>Play</span>
+                  </button>
+                </div>
+                <div class="home-indicator"></div>
+              </div>
+
+              <!-- Invitee Yellow Floating Invite Toast (In-App bottom) -->
+              <div class="invite-banner invite-banner-bottom" id="inAppInviteBanner" hidden role="alert">
+                <div class="invite-banner-left">
+                  <img src="./assets/370ba76a511b1c18.png" alt="xiaoli" class="invite-banner-avatar" width="32" height="32" />
+                  <div class="invite-banner-text">
+                    <div class="invite-banner-sender">xiaoli</div>
+                    <div class="invite-banner-msg">Invites you to play together</div>
+                  </div>
+                </div>
+                <div class="invite-banner-btns">
+                  <button type="button" class="invite-btn-accept" data-action="accept-incoming-invite">Accept</button>
+                  <button type="button" class="invite-btn-close" data-action="dismiss-incoming-invite" aria-label="Decline">
+                    <img src="./assets/96abd668f1ec36e0.svg" alt="" width="14" height="14" />
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- =================================================== -->
+            <!-- VIEW 2: GAME ROOM                                   -->
+            <!-- =================================================== -->
+            <section class="screen-view" id="view-room" hidden aria-label="Game Room">
+              <div class="ios-status">
+                <div class="ios-time">9:41</div>
+                <div class="ios-levels">
+                  <img src="./assets/80aba401500db4c1.svg" alt="" width="19" height="12" />
+                  <img src="./assets/4a5b16699bad14d4.svg" alt="" width="17" height="12" />
+                  <span class="ios-battery">
+                    <span class="ios-battery-border"><span class="ios-battery-fill"></span></span>
+                    <img src="./assets/0e4f860589ba2c7f.svg" alt="" width="2" height="4" />
+                  </span>
+                </div>
+              </div>
+
+              <!-- Room Header -->
+              <header class="room-header">
+                <button type="button" class="hdr-icon-btn" data-action="leave-room" aria-label="Back">
+                  <img src="./assets/6f712c74ce6814aa.svg" alt="" width="24" height="24" class="flip-h" />
+                </button>
+                <h2 class="room-title">Game Room</h2>
+                <div class="room-counter" id="roomCounter">1/12</div>
+              </header>
+
+              <!-- Top Game Card (clickable -> opens Game Details Sheet) -->
+              <button type="button" class="room-game-card" data-action="open-game-details-from-room">
+                <div class="game-artwork-54">
+                  <img src="./assets/6815326307efb050.png" alt="Slingshot Menace" class="cover-crop-slingshot" />
+                </div>
+                <div class="game-info-col">
+                  <div class="game-name-lg">Slingshot Menace</div>
+                  <div class="creator-genre-row">
+                    <span class="creator-link">
+                      <span>Leon</span>
+                      <img src="./assets/a924d03c765d0795.svg" alt="" width="13" height="13" />
+                    </span>
+                    <span class="genre-pill">Action</span>
+                  </div>
+                </div>
+                <div class="score-summary">
+                  <div class="score-top">
+                    <img src="./assets/4c0b30bba825ecf3.svg" alt="" width="16" height="16" />
+                    <span class="score-val">8.0</span>
+                  </div>
+                  <div class="score-sub">/10</div>
+                </div>
+              </button>
+
+              <!-- 12-Slot Avatar Grid -->
+              <div class="room-grid-scroll">
+                <div class="room-grid" id="roomGrid"></div>
+              </div>
+
+              <!-- Room Fixed Bottom Bar -->
+              <div class="fixed-play-bar">
+                <div class="fixed-play-actions room-actions">
+                  <button type="button" class="btn-leave" data-action="leave-room">
+                    <img src="./assets/81a09f66879c0eed.svg" alt="" width="24" height="24" />
+                    <span>Leave</span>
+                  </button>
+                  <button type="button" class="btn-play-room" id="roomPlayBtn" data-action="room-play">
+                    <img src="./assets/a0965062eca022b4.svg" alt="" width="24" height="24" id="roomPlayIcon" />
+                    <span>Play</span>
+                  </button>
+                </div>
+                <div class="home-indicator"></div>
+              </div>
+            </section>
+
+            <!-- =================================================== -->
+            <!-- VIEW 3: FULLSCREEN GAME (PORTRAIT & LANDSCAPE)      -->
+            <!-- =================================================== -->
+            <section class="screen-view" id="view-ingame" hidden aria-label="In Game">
+              <div class="game-canvas-bg">
+                <img src="./assets/454855e5fa75b069.png" alt="Slingshot Menace Gameplay" class="game-bg-img" />
+                <div class="torch-glow" aria-hidden="true"></div>
+              </div>
+
+              <!-- Status Bar (portrait only) -->
+              <div class="ios-status portrait-only-status">
+                <div class="ios-time">9:41</div>
+                <div class="ios-levels">
+                  <img src="./assets/80aba401500db4c1.svg" alt="" width="19" height="12" />
+                  <img src="./assets/4a5b16699bad14d4.svg" alt="" width="17" height="12" />
+                  <span class="ios-battery">
+                    <span class="ios-battery-border"><span class="ios-battery-fill"></span></span>
+                    <img src="./assets/0e4f860589ba2c7f.svg" alt="" width="2" height="4" />
+                  </span>
+                </div>
+              </div>
+
+              <!-- Floating Wanaka Orb Button (opens Settings/Room/Message modal) -->
+              <button type="button" class="wanaka-orb" id="wanakaOrbBtn" data-action="open-ingame-modal" aria-label="Open Game Menu">
+                <img src="./assets/e00453f1ba51e97b.svg" alt="Wanaka Menu" width="24" height="24" />
+              </button>
+
+              <!-- Invitee Yellow Invite Banner (In-Game Portrait Top / Landscape Top-Right) -->
+              <div class="invite-banner invite-banner-game" id="inGameInviteBanner" hidden role="alert">
+                <div class="invite-banner-left">
+                  <img src="./assets/370ba76a511b1c18.png" alt="xiaoli" class="invite-banner-avatar" width="32" height="32" />
+                  <div class="invite-banner-text">
+                    <div class="invite-banner-sender">xiaoli</div>
+                    <div class="invite-banner-msg">Invites you to play together</div>
+                  </div>
+                </div>
+                <div class="invite-banner-btns">
+                  <button type="button" class="invite-btn-accept" data-action="accept-incoming-invite">Accept</button>
+                  <button type="button" class="invite-btn-close" data-action="dismiss-incoming-invite" aria-label="Decline">
+                    <img src="./assets/96abd668f1ec36e0.svg" alt="" width="14" height="14" />
+                  </button>
+                </div>
+              </div>
+
+              <!-- In-Game Bottom Modal Sheet (Settings / Room / Message) -->
+              <div class="sheet-scrim" id="inGameModalScrim" hidden data-action="close-ingame-modal"></div>
+              <div class="bottom-sheet ingame-sheet" id="inGameModal" hidden role="region" aria-label="Game Overlay Menu">
+                <button type="button" class="sheet-handle-btn" data-action="close-ingame-modal" aria-label="Close panel">
+                  <span class="sheet-handle"></span>
+                </button>
+
+                <!-- 3-Tab Header (Accessible Tabs per Modern Web Guidance) -->
+                <div class="ingame-tablist" role="tablist" aria-label="In-game menu tabs">
+                  <button type="button" class="ingame-tab" role="tab" id="tab-settings" aria-selected="true" data-ingame-tab="settings">
+                    <img src="./assets/718af47e75ad0b26.svg" alt="" width="16" height="16" />
+                    <span>settings</span>
+                  </button>
+                  <button type="button" class="ingame-tab" role="tab" id="tab-room" aria-selected="false" data-ingame-tab="room">
+                    <img src="./assets/a78f5dd9f91a9106.svg" alt="" width="16" height="14" />
+                    <span>Room</span>
+                  </button>
+                  <button type="button" class="ingame-tab" role="tab" id="tab-message" aria-selected="false" data-ingame-tab="message">
+                    <img src="./assets/d2a64e55d702d33a.svg" alt="" width="16" height="16" />
+                    <span>Message</span>
+                  </button>
+                </div>
+
+                <!-- Tab Panel 1: Settings -->
+                <div class="ingame-panel" role="tabpanel" id="panel-settings" aria-labelledby="tab-settings">
+                  <div class="settings-body">
+                    <div class="settings-two-btn">
+                      <button type="button" class="glass-btn" data-action="leave-game-to-room">
+                        <img src="./assets/ca718054cfb30e15.svg" alt="" width="16" height="16" />
+                        <span>Leave</span>
+                      </button>
+                      <button type="button" class="glass-btn" data-action="close-ingame-modal">
+                        <img src="./assets/5b463a9db4c3ba21.svg" alt="" width="16" height="16" />
+                        <span>Resume</span>
+                      </button>
+                    </div>
+
+                    <div class="settings-share-card">
+                      <button type="button" class="share-card-head" data-action="share-action" data-channel="Link">
+                        <span class="row-left">
+                          <img src="./assets/2afdd3710e0da88f.svg" alt="" width="16" height="16" />
+                          <span>Share</span>
+                        </span>
+                        <img src="./assets/00c1043adb455f58.svg" alt="" width="16" height="16" />
+                      </button>
+                      <div class="share-icons-row">
+                        <button type="button" class="share-app" data-action="share-action" data-channel="TikTok">
+                          <img src="./assets/cc943e109c33ff4e.png" alt="Tiktok" width="40" height="40" />
+                          <span>Tiktok</span>
+                        </button>
+                        <button type="button" class="share-app" data-action="share-action" data-channel="Instagram">
+                          <img src="./assets/ac5350515585b9a7.png" alt="Instagram" width="40" height="40" />
+                          <span>Instagram</span>
+                        </button>
+                        <button type="button" class="share-app" data-action="share-action" data-channel="X">
+                          <img src="./assets/7360b4de8aadbbdd.png" alt="X" width="40" height="40" />
+                          <span>X</span>
+                        </button>
+                        <button type="button" class="share-app" data-action="share-action" data-channel="Reddit">
+                          <img src="./assets/a9f09e284306c2f9.png" alt="Reddit" width="40" height="40" />
+                          <span>Reddit</span>
+                        </button>
+                        <button type="button" class="share-app" data-action="share-action" data-channel="WhatsApp">
+                          <img src="./assets/536881db516d0732.png" alt="Whatsapp" width="40" height="40" />
+                          <span>Whatsapp</span>
+                        </button>
+                        <button type="button" class="share-app" data-action="share-action" data-channel="Facebook">
+                          <img src="./assets/d9cc3702a2bb768c.png" alt="Facebook" width="40" height="40" />
+                          <span>Facebook</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- Graphics Quality Segmented Control -->
+                    <div class="quality-segment" role="radiogroup" aria-label="Graphics Quality">
+                      <button type="button" class="quality-opt active" role="radio" aria-checked="true" data-quality="low">
+                        <img src="./assets/1b638797a04b5378.svg" alt="" width="16" height="16" class="q-icon" />
+                        <span>Low</span>
+                      </button>
+                      <button type="button" class="quality-opt" role="radio" aria-checked="false" data-quality="standard">
+                        <img src="./assets/29f0129589c9d364.svg" alt="" width="16" height="16" class="q-icon" />
+                        <span>Standard</span>
+                      </button>
+                      <button type="button" class="quality-opt" role="radio" aria-checked="false" data-quality="high">
+                        <img src="./assets/b1056421e8fa459d.svg" alt="" width="16" height="16" class="q-icon" />
+                        <span>High</span>
+                      </button>
+                    </div>
+
+                    <button type="button" class="settings-row" data-action="sync-cloud">
+                      <span class="row-left">
+                        <img src="./assets/d4c39e276ea9f048.svg" alt="" width="16" height="16" />
+                        <span>Cloud Save</span>
+                      </span>
+                      <span class="row-muted" id="cloudSaveStatus">Synced</span>
+                    </button>
+
+                    <label class="settings-row switch-row">
+                      <span class="row-left">
+                        <img src="./assets/558e0c1d23603ae6.svg" alt="" width="16" height="12" />
+                        <span>Handheld Mode</span>
+                      </span>
+                      <input type="checkbox" switch class="wanaka-switch" id="handheldSwitch" aria-label="Handheld Mode" />
+                    </label>
+
+                    <button type="button" class="settings-row" data-action="toast" data-msg="Third-party licenses · Streamline Icons (CC BY 4.0)">
+                      <span class="row-left">
+                        <img src="./assets/b584ef3f304a0cc1.svg" alt="" width="16" height="16" />
+                        <span>Third-party asset attribution</span>
+                      </span>
+                      <img src="./assets/00c1043adb455f58.svg" alt="" width="16" height="16" />
+                    </button>
+
+                    <button type="button" class="settings-row" data-action="toast" data-msg="已提交反馈表单（演示）">
+                      <span class="row-left">
+                        <img src="./assets/b5dba1fb918f0e83.svg" alt="" width="16" height="16" />
+                        <span>Report</span>
+                      </span>
+                      <img src="./assets/00c1043adb455f58.svg" alt="" width="16" height="16" />
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Tab Panel 2: In-Game Room -->
+                <div class="ingame-panel" role="tabpanel" id="panel-room" aria-labelledby="tab-room" hidden>
+                  <div class="ingame-room-scroll">
+                    <div class="room-grid" id="inGameRoomGrid"></div>
+                  </div>
+                </div>
+
+                <!-- Tab Panel 3: In-Game Message / Chat -->
+                <div class="ingame-panel panel-message" role="tabpanel" id="panel-message" aria-labelledby="tab-message" hidden>
+                  <div class="comments-scroll" id="inGameCommentsList"></div>
+                  <form class="comment-bar" id="inGameCommentForm">
+                    <img src="./assets/b3d3240da1b59e4b.png" alt="You" class="comment-bar-avatar" width="32" height="32" />
+                    <div class="comment-input-box">
+                      <input type="text" id="inGameCommentInput" placeholder="Add comment..." autocomplete="off" />
+                      <div class="comment-input-icons">
+                        <button type="button" class="mini-icon-btn" data-action="insert-mention" aria-label="Mention">
+                          <img src="./assets/b421d10f94197ad3.svg" alt="" width="22" height="22" />
+                        </button>
+                        <button type="button" class="mini-icon-btn" data-action="insert-emoji" aria-label="Emoji">
+                          <img src="./assets/d58622e18f6f1e42.svg" alt="" width="24" height="24" />
+                        </button>
+                        <button type="button" class="mini-icon-btn" data-action="send-quick-msg" aria-label="Quick message">
+                          <img src="./assets/242d993741c532e7.svg" alt="" width="18" height="18" />
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                  <div class="comment-bar-home"><div class="home-indicator"></div></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- =================================================== -->
+            <!-- VIEW 4: iOS SYSTEM PUSH NOTIFICATION                -->
+            <!-- =================================================== -->
+            <section class="screen-view" id="view-system-push" hidden aria-label="iOS System Push">
+              <div class="ios-homescreen">
+                <img src="./assets/b30d2b247259c2db.png" alt="" class="ios-wallpaper" />
+
+                <!-- iPhone Status Bar with Dynamic Island -->
+                <div class="ios-status ios-push-status">
+                  <div class="ios-time">9:41</div>
+                  <div class="dynamic-island" aria-hidden="true"></div>
+                  <div class="ios-levels">
+                    <img src="./assets/80aba401500db4c1.svg" alt="" width="19" height="12" />
+                    <img src="./assets/4a5b16699bad14d4.svg" alt="" width="17" height="12" />
+                    <span class="ios-battery">
+                      <span class="ios-battery-border"><span class="ios-battery-fill"></span></span>
+                      <img src="./assets/0e4f860589ba2c7f.svg" alt="" width="2" height="4" />
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Authentic iOS App Icons + Search + Dock -->
+                <img src="./assets/ios_app_icons.png" alt="" class="ios-icons-layer" />
+                <div class="ios-search-pill">
+                  <span>⌕ Search</span>
+                </div>
+                <img src="./assets/ios_dock.png" alt="" class="ios-dock-layer" />
+
+                <!-- Interactive Glassmorphic iOS Push Notification Banner -->
+                <button type="button" class="ios-push-banner" id="iosPushBanner" data-action="accept-incoming-invite">
+                  <div class="ios-push-avatar-wrap">
+                    <img src="./assets/370ba76a511b1c18.png" alt="xiaoli" class="ios-push-avatar" width="44" height="44" />
+                    <img src="./assets/wanaka_push_badge.png" alt="Wanaka" class="ios-push-badge" width="16" height="16" />
+                  </div>
+                  <div class="ios-push-content">
+                    <div class="ios-push-sender">xiaoli</div>
+                    <div class="ios-push-msg">Invites you to play together</div>
+                  </div>
+                </button>
+              </div>
+            </section>
+
+            <!-- =================================================== -->
+            <!-- OVERLAY A: GAME DETAILS BOTTOM SHEET                -->
+            <!-- =================================================== -->
+            <div class="sheet-scrim" id="gameDetailsScrim" hidden data-action="close-game-details"></div>
+            <div class="bottom-sheet details-sheet" id="gameDetailsSheet" hidden role="region" aria-label="Game Details">
+              <button type="button" class="sheet-handle-btn" data-action="close-game-details" aria-label="Dismiss">
+                <span class="sheet-handle"></span>
+              </button>
+
+              <div class="details-scroll">
+                <div class="details-header-row">
+                  <div class="game-artwork-54">
+                    <img src="./assets/6815326307efb050.png" alt="Slingshot Menace" class="cover-crop-slingshot" id="detailsArtwork" />
+                  </div>
+                  <div class="game-info-col">
+                    <div class="game-name-lg" id="detailsTitle">Slingshot Menace</div>
+                    <div class="creator-genre-row">
+                      <span class="creator-link">
+                        <span id="detailsCreator">Leon</span>
+                        <img src="./assets/a924d03c765d0795.svg" alt="" width="13" height="13" />
+                      </span>
+                      <span class="genre-pill" id="detailsGenre">Action</span>
+                    </div>
+                  </div>
+                  <div class="score-summary">
+                    <div class="score-top">
+                      <img src="./assets/4c0b30bba825ecf3.svg" alt="" width="16" height="16" />
+                      <span class="score-val" id="detailsScore">8.0</span>
+                    </div>
+                    <div class="score-sub">/10</div>
+                  </div>
+                </div>
+
+                <!-- Swipeable Screenshots -->
+                <div class="screenshots-rail">
+                  <div class="screenshot-card">
+                    <img src="./assets/6815326307efb050.png" alt="Screenshot 1" class="cover-crop-slingshot" />
+                  </div>
+                  <div class="screenshot-card">
+                    <img src="./assets/dbd728a74cbd6673.png" alt="Screenshot 2" />
+                  </div>
+                  <div class="screenshot-card">
+                    <img src="./assets/e6bddcf999eb31ed.png" alt="Screenshot 3" loading="lazy" />
+                  </div>
+                </div>
+
+                <!-- Like / Bookmark / Share Pills -->
+                <div class="social-pills-row">
+                  <button type="button" class="social-pill" id="likePillBtn" data-action="toggle-like">
+                    <img src="./assets/89c09629495f3e7d.svg" alt="" width="16" height="16" />
+                    <span id="likeCount">2.1K</span>
+                  </button>
+                  <button type="button" class="social-pill" id="bookmarkPillBtn" data-action="toggle-bookmark">
+                    <img src="./assets/1e139e34974398b0.svg" alt="" width="14" height="16" />
+                    <span id="bookmarkCount">2.1K</span>
+                  </button>
+                  <button type="button" class="social-pill" data-action="share-action" data-channel="Slingshot Menace">
+                    <img src="./assets/97f5abd030b2dd57.svg" alt="" width="16" height="16" />
+                    <span>2.1K</span>
+                  </button>
+                </div>
+
+                <!-- Review Excerpt -->
+                <button type="button" class="review-row" data-action="cycle-review">
+                  <img src="./assets/680d6db5281cde7c.png" alt="Cody Jay" class="review-avatar" width="28" height="28" />
+                  <span class="review-quote" id="reviewQuote">“The slingshot feels so good!”</span>
+                  <span class="review-more">
+                    <span>8 reviews</span>
+                    <img src="./assets/a924d03c765d0795.svg" alt="" width="13" height="13" />
+                  </span>
+                </button>
+
+                <!-- Comment Button -->
+                <button type="button" class="comment-cta-btn" data-action="open-comment-prompt">
+                  <img src="./assets/b00ed93f9744807d.svg" alt="" width="16" height="16" />
+                  <span>Comment</span>
+                </button>
+
+                <!-- Score Challenge Ticker (shown when opened from Discover) -->
+                <div class="score-ticker" id="scoreTicker">
+                  <img src="./assets/370ba76a511b1c18.png" alt="You" class="ticker-avatar" width="36" height="36" />
+                  <div class="ticker-info">
+                    <div class="ticker-name">You</div>
+                    <div class="ticker-sub">#4 · 11,000 pts · Beat Mia</div>
+                  </div>
+                  <button type="button" class="ticker-next-btn" data-action="toast" data-msg="已切换下一位挑战目标">Next</button>
+                </div>
+              </div>
+
+              <!-- Fixed Bottom Actions inside Game Details Sheet -->
+              <div class="fixed-play-bar details-footer">
+                <div class="fixed-play-actions">
+                  <!-- Default: Invite icon button | Crowded room: Overlapping avatars pill -->
+                  <button type="button" class="square-action-btn" id="detailsRoomBtn" data-action="details-room-action" aria-label="Game Room">
+                    <img src="./assets/30802f332a056de5.svg" alt="" width="28" height="28" />
+                  </button>
+                  <button type="button" class="btn-play-green" data-action="launch-game">
+                    <img src="./assets/eaad576a269e2443.svg" alt="" width="24" height="24" />
+                    <span>Play</span>
+                  </button>
+                </div>
+                <div class="home-indicator"></div>
+              </div>
+            </div>
+
+            <!-- =================================================== -->
+            <!-- OVERLAY B: INVITE FRIENDS BOTTOM SHEET              -->
+            <!-- =================================================== -->
+            <div class="sheet-scrim" id="inviteSheetScrim" hidden data-action="close-invite-sheet"></div>
+            <div class="bottom-sheet invite-friends-sheet" id="inviteFriendsSheet" hidden role="region" aria-label="Invite Friends">
+              <button type="button" class="sheet-handle-btn" data-action="close-invite-sheet" aria-label="Dismiss">
+                <span class="sheet-handle light"></span>
+              </button>
+              <div class="friends-list" id="friendsList"></div>
+            </div>
+
+            <!-- =================================================== -->
+            <!-- IN-PHONE TOAST NOTIFICATION                         -->
+            <!-- =================================================== -->
+            <div class="app-toast" id="appToast" role="status" aria-live="polite" hidden></div>
+
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
